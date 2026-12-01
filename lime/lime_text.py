@@ -13,6 +13,7 @@ from sklearn.utils import check_random_state
 
 from . import explanation
 from . import lime_base
+from .exceptions import check_labels
 
 
 class TextDomainMapper(explanation.DomainMapper):
@@ -423,6 +424,7 @@ class LimeTextExplainer(object):
             labels = np.argsort(yss[0])[-top_labels:]
             ret_exp.top_labels = list(labels)
             ret_exp.top_labels.reverse()
+        check_labels(labels, yss.shape[1])
         for label in labels:
             (ret_exp.intercept[label],
              ret_exp.local_exp[label],

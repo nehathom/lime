@@ -8,7 +8,7 @@ import json
 import string
 import numpy as np
 
-from .exceptions import LimeError
+from .exceptions import LimeError, LabelNotExplainedError
 
 from sklearn.utils import check_random_state
 
@@ -138,6 +138,14 @@ class Explanation(object):
             given by domain_mapper. Weight is a float.
         """
         label_to_use = label if self.mode == "classification" else self.dummy_label
+        if label_to_use not in self.local_exp:
+            raise LabelNotExplainedError(
+                'No explanation was computed for label {}. Explained labels: '
+                '{}. explain_instance() explains only labels=(1,) by default; '
+                'pass labels=({},) or top_labels=K to explain other '
+                'classes.'.format(label_to_use,
+                                  sorted(int(k) for k in self.local_exp),
+                                  label_to_use))
         ans = self.domain_mapper.map_exp_ids(self.local_exp[label_to_use], **kwargs)
         ans = [(x[0], float(x[1])) for x in ans]
         return ans

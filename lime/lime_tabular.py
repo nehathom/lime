@@ -22,6 +22,7 @@ from lime.discretize import BaseDiscretizer
 from lime.discretize import StatsDiscretizer
 from . import explanation
 from . import lime_base
+from .exceptions import check_labels
 
 
 class TableDomainMapper(explanation.DomainMapper):
@@ -447,6 +448,7 @@ class LimeTabularExplainer(object):
                 labels = np.argsort(yss[0])[-top_labels:]
                 ret_exp.top_labels = list(labels)
                 ret_exp.top_labels.reverse()
+            check_labels(labels, yss.shape[1])
         else:
             ret_exp.predicted_value = predicted_value
             ret_exp.min_value = min_y
